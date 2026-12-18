@@ -1,0 +1,7 @@
+<?php
+
+return [
+    'errors' => [
+        'something_went_wrong' => 'Something went wrong. Please try again later.',
+    ],
+];
