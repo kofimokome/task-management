@@ -1,0 +1,71 @@
+name: Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  tests:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: taskmanager
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          extensions: pcov
+          coverage: pcov
+
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-suggest --no-interaction
+
+      - name: Copy .env file
+        run: cp .env.test .env
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Configure database
+        run: |
+          php artisan config:clear
+          php artisan config:cache
+
+      - name: Run migrations
+        run: php artisan migrate
+
+      - name: Run tests
+        run: php artisan test --coverage-clover=reports/coverage/coverage.xml --coverage-text
+
+      - name: Check Coverage
+        uses: whilesmart/workflows/php/coverage/check@main
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          strict_mode: false
+          threshold: 90
+
