@@ -59,7 +59,11 @@ class LoginTest extends TestCase
             'password' => 'wrong-password',
         ])
             ->assertUnauthorized()
-            ->assertExactJson(['message' => 'Invalid credentials.']);
+            ->assertExactJson([
+                'success' => false,
+                'message' => 'Invalid credentials.',
+                'errors' => [],
+            ]);
 
         $this->assertDatabaseCount('oauth_access_tokens', 0);
     }
@@ -71,7 +75,11 @@ class LoginTest extends TestCase
             'password' => 'secret-password',
         ])
             ->assertUnauthorized()
-            ->assertExactJson(['message' => 'Invalid credentials.']);
+            ->assertExactJson([
+                'success' => false,
+                'message' => 'Invalid credentials.',
+                'errors' => [],
+            ]);
 
         $this->assertDatabaseCount('oauth_access_tokens', 0);
     }
